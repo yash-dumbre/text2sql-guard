@@ -62,8 +62,8 @@ def validate(sql: str) -> str:
     # STAGE D: dangerous functions
     for f in tree.find_all(exp.Func):
         name = (f.name if isinstance(f, exp.Anonymous) else f.sql_name()).lower()
-        if name in BLOCKED_FUNCS:
-            raise SQLRejected(f"blocked function: {name}")
+        if name in BLOCKED_FUNCS or name.startswith(("pg_", "lo_", "dblink")):
+            raise SQLRejected(f"function not allowed: {name}")
 
     # ---------- NEW CODE ENDS HERE ----------
 

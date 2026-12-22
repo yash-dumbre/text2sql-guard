@@ -26,6 +26,10 @@ BAD = [
     "WITH pg_class AS (SELECT * FROM pg_class) SELECT * FROM pg_class",
     "WITH a AS (SELECT 1 FROM b), b AS (SELECT 1) SELECT * FROM a",
     "SELECT * FROM orders WHERE order_id IN (WITH x AS (SELECT 1) SELECT 1)",
+    "SELECT pg_read_binary_file('x')"
+    "SELECT lo_export(1, '/tmp/x')"
+    "SELECT pg_catalog.pg_sleep(1)"
+    "SELECT PG_SLEEP(1)"
 ]
 GOOD = [
     "SELECT count(*) FROM orders",
