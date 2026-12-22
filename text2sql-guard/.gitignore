@@ -1,0 +1,19 @@
+# secrets
+.env
+
+# data (large, downloaded from Kaggle)
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local scratch
+scratch.py
+
+# editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
