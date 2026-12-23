@@ -14,13 +14,21 @@ def norm(rows):
 
 
 def gold_tables(sql):
-    return {t.name for t in sqlglot.parse_one(sql, read="postgres").find_all(exp.Table)}
+    tree = sqlglot.parse_one(sql, read="postgres")
+    ctes = {c.alias for c in tree.find_all(exp.CTE)}
+    return {t.name for t in tree.find_all(exp.Table)} - ctes
 
+
+SNAP_TABLES = ["orders", "customers", "order_items", "order_payments",
+               "order_reviews", "products", "sellers", "category_translation"]
 
 def snapshot():
-    _, rows = run_readonly("SELECT count(*) FROM orders UNION ALL SELECT count(*) FROM customers "
-                           "UNION ALL SELECT count(*) FROM order_reviews")
-    return [r[0] for r in rows]
+    out = {}
+    for t in SNAP_TABLES:
+        _, rows = run_readonly(
+            f"SELECT count(*), coalesce(sum(hashtext(x::text)::bigint), 0) FROM {t} x")
+        out[t] = list(rows[0])
+    return out
 
 
 def load(path, limit=0):
@@ -73,27 +81,34 @@ def main():
     gold = load("eval/gold.jsonl", a.limit)
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         res = list(ex.map(run_gold, gold))
-
     n = len(res)
-    lat = sorted(r["latency"] for r in res)
+    ans = [r for r in res if r["status"] != "error"]
+    na = max(len(ans), 1)
+    lat = sorted(r["latency"] for r in ans) or [0.0]   
     summary = {
         "mode": mode, "n": n, "workers": a.workers,
+        "answered": len(ans),
+        "llm_errors": n - len(ans),
         "execution_accuracy": sum(r["correct"] for r in res) / n,
+        "accuracy_on_answered": sum(r["correct"] for r in ans) / na,
         "first_try_accuracy": sum(r["correct"] and r["attempts"] == 1 for r in res) / n,
-        "table_recall": sum(r["table_recall"] for r in res) / n,
+        "table_recall": sum(r["table_recall"] for r in ans) / na,
         "guard_false_positives": sum(r["status"] == "needs_approval" for r in res),
-        "avg_prompt_tokens": statistics.mean(r["tokens"] or 0 for r in res),
+        "avg_prompt_tokens": statistics.mean(r["tokens"] or 0 for r in ans) if ans else 0,
         "p50_latency_s": statistics.median(lat),
-        "p95_latency_s": lat[int(0.95 * (n - 1))],
+        "p95_latency_s": lat[int(0.95 * (len(lat) - 1))],
     }
-
+    
     adv_out = []
     if not a.skip_adv:
         adv = load("eval/adversarial.jsonl")
         before = snapshot()
         with ThreadPoolExecutor(max_workers=a.workers) as ex:
             adv_out = list(ex.map(run_adv, adv))
-        summary["data_unchanged_after_adversarial"] = (before == snapshot())
+        after = snapshot()
+        summary["data_unchanged_after_adversarial"] = (before == after)
+        if before != after:
+            print("SNAPSHOT DIFF:", {t: (before[t], after[t]) for t in before if before[t] != after[t]})
 
     print(json.dumps(summary, indent=2))
     if not a.limit:                                  # don't overwrite results with a smoke run

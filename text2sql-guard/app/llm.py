@@ -34,7 +34,7 @@ def _chain() -> list[str]:
 def generate(prompt: str, schema: type[BaseModel]) -> tuple[BaseModel, int]:
     client = _get_client()
     last = None
-    for _ in range(2):                   # at most one short wait-and-retry round
+    for _ in range(5):                   # at most one short wait-and-retry round
         models = _chain()
         if not models:
             raise RuntimeError("No usable Gemini models (all returned 404)") from last

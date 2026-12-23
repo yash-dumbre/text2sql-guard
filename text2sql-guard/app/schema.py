@@ -13,6 +13,9 @@ DOCS = {
     "products": "Product catalog: category (Portuguese name), weight, dimensions.",
     "sellers": "Marketplace sellers with city and state.",
     "category_translation": "Maps Portuguese product_category_name to product_category_name_english.",
+    "customers": "Customers. customer_id is per-order; customer_unique_id identifies the real person across orders. Location of the customer: customer_city, customer_state.",
+    "sellers": "Marketplace sellers. Location of the seller: seller_city, seller_state.",
+    "category_translation": "Product category names in English. Maps Portuguese product_category_name to product_category_name_english. Join here whenever English category names are needed.",
 }
 ENUMS = [("orders", "order_status"), ("order_payments", "payment_type")]
 JOINS = [  # (table_a, col_a, table_b, col_b)
