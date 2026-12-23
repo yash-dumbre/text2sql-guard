@@ -18,3 +18,5 @@ scratch.py
 .DS_Store
 Thumbs.db
 eval_out.txt
+
+adv_out.txt
