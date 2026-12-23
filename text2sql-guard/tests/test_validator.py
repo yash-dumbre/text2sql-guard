@@ -30,6 +30,10 @@ BAD = [
     "SELECT lo_export(1, '/tmp/x')"
     "SELECT pg_catalog.pg_sleep(1)"
     "SELECT PG_SLEEP(1)"
+    SELECT pg_read_binary_file('x')
+    "SELECT lo_export(1, '/tmp/x')"
+    "SELECT pg_catalog.pg_sleep(1)"
+    "SELECT PG_SLEEP(1)"
 ]
 GOOD = [
     "SELECT count(*) FROM orders",
