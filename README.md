@@ -41,7 +41,7 @@ The text around the user question in the prompt is just to keep it tidy. It is n
 
 ## Results
 
-Model: `gemini-3.5-flash-lite`. Run on <23/12/2026>.
+Model: `gemini-3.5-flash-lite`. Run on 23 December 2026.
 I wrote 30 questions with their correct SQL (about 14 easy, 9 medium, 7 hard). An answer counts as correct if it returns the same rows as my SQL.
 
 ### Retrieval mode (top 3 tables), 3 runs
